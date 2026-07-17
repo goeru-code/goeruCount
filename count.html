@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>göruCount</title>
+    <style>
+        /* Modern CSS Reset & Core Dark Theme Settings (Zinc Dark Palette) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #09090b; /* zinc-950 deep dark background */
+            color: #f4f4f5; /* zinc-100 high contrast text */
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1850px;
+            margin: 0 auto;
+        }
+
+        /* Header Styles */
+        header {
+            margin-bottom: 32px;
+            border-bottom: 1px solid #27272a; /* zinc-800 dark border */
+            padding-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            color: #fafafa; /* zinc-50 crisp header */
+        }
+
+        .description {
+            font-size: 14px;
+            color: #a1a1aa; /* zinc-400 muted text */
+            margin-top: 4px;
+        }
+
+        /* Form / Input Elements */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 160px;
+            padding: 12px;
+            background-color: #18181b; /* zinc-900 input canvas */
+            border: 1px solid #27272a; /* zinc-800 border */
+            border-radius: 8px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 14px;
+            color: #f4f4f5;
+            resize: vertical;
+            outline: none;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        textarea:focus {
+            border-color: #52525b; /* zinc-600 focus hint */
+            box-shadow: 0 0 0 2px rgba(161, 161, 170, 0.1);
+        }
+
+        textarea::placeholder {
+            color: #52525b; /* zinc-600 dark placeholder */
+        }
+
+        /* Subdued Button Styling */
+        button {
+            align-self: flex-start;
+            padding: 10px 20px;
+            background-color: #27272a; /* zinc-800 dark button background */
+            color: #f4f4f5; /* zinc-100 text to match theme */
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #3f3f46; /* zinc-700 subtle border border */
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        button:hover {
+            background-color: #3f3f46; /* zinc-700 step up on hover */
+            border-color: #52525b; /* zinc-600 */
+        }
+
+        button:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(161, 161, 170, 0.2);
+        }
+
+        /* Results Panel Table Layout */
+        .results-card {
+            display: none;
+            background-color: #18181b; /* zinc-900 block element layer */
+            border: 1px solid #27272a; /* zinc-800 */
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th {
+            background-color: #27272a; /* zinc-800 header rows */
+            color: #a1a1aa; /* zinc-400 structural descriptions */
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border-bottom: 1px solid #3f3f46;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Proportional Column Balancing (14% word + 6% count = 20% group) */
+        .w-word { width: 14%; }
+        .w-count { width: 6%; }
+
+        /* Structural Grid Column Separator Lines */
+        td:nth-child(2n), th:nth-child(2n) {
+            border-right: 2px solid #3f3f46; /* zinc-700 separator lines */
+            padding-right: 16px;
+        }
+        td:nth-child(2n+1), th:nth-child(2n+1) {
+            padding-left: 16px;
+        }
+        td:last-child, th:last-child {
+            border-right: none;
+        }
+
+        /* Intercepting rows inside table body */
+        tbody tr {
+            border-bottom: 1px solid #27272a; /* zinc-800 dark line splitters */
+        }
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        /* Safe Client Architecture Dark Zebra-Striping Backgrounds */
+        tbody tr:nth-child(even) {
+            background-color: rgba(39, 39, 42, 0.4); /* soft overlay of zinc-800 */
+        }
+
+        .txt-word {
+            font-weight: 500;
+            color: #e4e4e7; /* zinc-200 distinct text */
+        }
+
+        .txt-count {
+            color: #a1a1aa; /* zinc-400 metrics */
+            font-family: ui-monospace, SFMono-Regular, monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Word Counter</h1>
+            <div class="description">
+                Discards column 1 up to the first space or tab. Evaluates remaining words with a maximum count contribution of 1 per line.
+            </div>
+        </header>
+
+        <!-- Input Area -->
+        <div class="input-group">
+            <textarea id="textInput" placeholder="Paste your query results here..."></textarea>
+            <button id="countButton">Count Words</button>
+        </div>
+
+        <!-- Results Table Container -->
+        <div id="resultContainer" class="results-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="w-word">Word 1</th><th class="w-count">Count 1</th>
+                        <th class="w-word">Word 2</th><th class="w-count">Count 2</th>
+                        <th class="w-word">Word 3</th><th class="w-count">Count 3</th>
+                        <th class="w-word">Word 4</th><th class="w-count">Count 4</th>
+                        <th class="w-word">Word 5</th><th class="w-count">Count 5</th>
+                    </tr>
+                </thead>
+                <tbody id="resultBody">
+                    <!-- Dynamic rows injected here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('countButton').addEventListener('click', () => {
+            const text = document.getElementById('textInput').value;
+            const wordMap = {};
+
+            const lines = text.split(/\r?\n/);
+
+            lines.forEach(line => {
+                const trimmedLine = line.trim();
+                if (!trimmedLine) return;
+
+                const firstSpaceIndex = trimmedLine.search(/\s/);
+                if (firstSpaceIndex === -1) return;
+
+                const targetText = trimmedLine.substring(firstSpaceIndex).trim();
+
+                const normalizedText = targetText.toLowerCase().replace(/’/g, "'");
+                const wordsInLine = normalizedText.match(/\b[a-z0-9']+\b/g) || [];
+
+                const uniqueWordsInLine = new Set(wordsInLine);
+
+                uniqueWordsInLine.forEach(word => {
+                    wordMap[word] = (wordMap[word] || 0) + 1;
+                });
+            });
+
+            const sortedWords = Object.entries(wordMap).sort((a, b) => b[1] - a[1]);
+
+            const tbody = document.getElementById('resultBody');
+            tbody.innerHTML = '';
+
+            for (let i = 0; i < sortedWords.length; i += 5) {
+                const row = document.createElement('tr');
+                let rowHtml = '';
+
+                for (let j = 0; j < 5; j++) {
+                    const item = sortedWords[i + j];
+                    if (item) {
+                        rowHtml += `
+                            <td class="txt-word">${item[0]}</td>
+                            <td class="txt-count">${item[1]}</td>
+                        `;
+                    } else {
+                        rowHtml += `
+                            <td></td>
+                            <td></td>
+                        `;
+                    }
+                }
+
+                row.innerHTML = rowHtml;
+                tbody.appendChild(row);
+            }
+
+            const container = document.getElementById('resultContainer');
+            if (sortedWords.length > 0) {
+                container.style.display = 'block';
+            } else {
+                container.style.display = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>
